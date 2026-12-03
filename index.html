@@ -155,7 +155,7 @@ function updatePublicInfo(){
     coverSource.removeAttribute('srcset');
   }
 
-  renderPromoCarousel([settings.promo_banner_1,settings.promo_banner_2].filter(Boolean));
+  renderPromoCarousel([settings.promo_banner_1,settings.promo_banner_2,settings.promo_banner_3,settings.promo_banner_4,settings.promo_banner_5].filter(Boolean));
 }
 let promoCarouselIndex=0,promoCarouselTimer=null,promoCarouselItems=[];
 function renderPromoCarousel(items){const wrap=document.getElementById('promoBanners'),track=document.getElementById('promoBannerTrack'),dots=document.getElementById('promoBannerDots');if(!wrap||!track||!dots)return;promoCarouselItems=items||[];promoCarouselIndex=0;if(promoCarouselTimer){clearInterval(promoCarouselTimer);promoCarouselTimer=null}track.innerHTML=promoCarouselItems.map((src,i)=>`<div class="promo-slide"><img src="${src}" alt="Promoción by Fraam Studio ${i+1}" loading="${i===0?'eager':'lazy'}"></div>`).join('');dots.innerHTML=promoCarouselItems.map((_,i)=>`<button type="button" class="promo-dot ${i===0?'active':''}" onclick="goPromoBanner(${i})" aria-label="Ver banner ${i+1}"></button>`).join('');wrap.classList.toggle('hidden',promoCarouselItems.length===0);wrap.classList.toggle('single',promoCarouselItems.length<2);updatePromoCarousel();if(promoCarouselItems.length>1)promoCarouselTimer=setInterval(()=>movePromoBanner(1),5000)}
@@ -176,6 +176,7 @@ function renderPaymentMethods(value){
   if(!items.length) return '';
   return items.map(x=>`<div class="payment-item"><span class="payment-icon">${paymentIcon(x)}</span><span class="payment-text">${esc(x)}</span></div>`).join('');
 }
+function isCatalogFlagOn(value){return value===true||value===1||value==='1'||String(value).toLowerCase()==='true'}
 function selectCategory(category){const filter=document.getElementById('filter');if(filter)filter.value=category;renderCatalog();document.getElementById('catalogHeading')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function renderCatalog(){
   const q=(document.getElementById('search')?.value||'').toLowerCase().trim();
@@ -192,7 +193,7 @@ function renderCatalog(){
   if(sort==='price-asc')arr.sort((a,b)=>calc(a.cost,1,a)-calc(b.cost,1,b));
   if(sort==='price-desc')arr.sort((a,b)=>calc(b.cost,1,b)-calc(a.cost,1,a));
   if(sort==='name')arr.sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
-  const offers=products.filter(p=>(p.featured===true||p.featured===1||p.featured==='true')&&p.active!==false).sort((a,b)=>(Number(a.featured_order)||0)-(Number(b.featured_order)||0));
+  const offers=products.filter(p=>isCatalogFlagOn(p.featured)&&isCatalogFlagOn(p.active)).sort((a,b)=>(Number(a.featured_order)||0)-(Number(b.featured_order)||0));
   const offerSection=document.getElementById('marketOffers');
   if(offerSection){offerSection.classList.toggle('hidden',!offers.length);document.getElementById('offersGrid').innerHTML=offers.slice(0,8).map(card).join('');}
   document.getElementById('catalogGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty" style="grid-column:1/-1">No encontramos productos con esa búsqueda.</div>';
