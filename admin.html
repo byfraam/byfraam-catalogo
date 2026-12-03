@@ -113,7 +113,7 @@ header button:hover{background:#2968c8}
  <div class="commercial-item"><label for="commercial_cover_desktop_file">Portada comercial — escritorio</label><div class="commercial-help">1920 × 600 px · Relación 3,2:1. Se muestra en pantallas grandes.</div><input id="commercial_cover_desktop_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="commercial_cover_desktop_preview" class="commercial-preview hidden" alt="Vista previa portada escritorio"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('commercial_cover_desktop')">Quitar imagen</button></div></div>
  <div class="commercial-item"><label for="commercial_cover_mobile_file">Portada comercial — móvil</label><div class="commercial-help">900 × 1100 px · Formato vertical. Si no cargás una versión móvil, se adapta la portada de escritorio.</div><input id="commercial_cover_mobile_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="commercial_cover_mobile_preview" class="commercial-preview hidden" alt="Vista previa portada móvil"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('commercial_cover_mobile')">Quitar imagen</button></div></div>
  <div class="commercial-item"><label for="promo_banner_1_file">Banner promocional 1</label><div class="commercial-help">1200 × 500 px · Horizontal. Se incorpora al carrusel promocional automático de la tienda.</div><input id="promo_banner_1_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_1_preview" class="commercial-preview hidden" alt="Vista previa banner 1"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_1')">Quitar imagen</button></div></div>
- <div class="commercial-item"><label for="promo_banner_2_file">Banner promocional 2</label><div class="commercial-help">1200 × 500 px · Horizontal. Se desliza automáticamente junto al primer banner, también en celulares.</div><input id="promo_banner_2_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_2_preview" class="commercial-preview hidden" alt="Vista previa banner 2"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_2')">Quitar imagen</button></div></div>
+ <div class="commercial-item"><label for="promo_banner_2_file">Banner promocional 2</label><div class="commercial-help">1200 × 500 px · Horizontal. Se desliza automáticamente junto al primer banner, también en celulares.</div><input id="promo_banner_2_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_2_preview" class="commercial-preview hidden" alt="Vista previa banner 2"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_2')">Quitar imagen</button></div></div><div class="commercial-item"><label for="promo_banner_3_file">Banner promocional 3</label><div class="commercial-help">1200 × 500 px · Horizontal. Se incorpora al carrusel promocional de la tienda.</div><input id="promo_banner_3_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_3_preview" class="commercial-preview hidden" alt="Vista previa banner 3"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_3')">Quitar imagen</button></div></div><div class="commercial-item"><label for="promo_banner_4_file">Banner promocional 4</label><div class="commercial-help">1200 × 500 px · Horizontal. Se incorpora al carrusel promocional de la tienda.</div><input id="promo_banner_4_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_4_preview" class="commercial-preview hidden" alt="Vista previa banner 4"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_4')">Quitar imagen</button></div></div><div class="commercial-item"><label for="promo_banner_5_file">Banner promocional 5</label><div class="commercial-help">1200 × 500 px · Horizontal. Se incorpora al carrusel promocional de la tienda.</div><input id="promo_banner_5_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="promo_banner_5_preview" class="commercial-preview hidden" alt="Vista previa banner 5"><div class="commercial-actions"><button type="button" class="btn secondary" onclick="clearCommercialImage('promo_banner_5')">Quitar imagen</button></div></div>
 </div>
 <div class="actions" style="margin-top:16px"><button class="btn" onclick="saveCommercialImages()">Guardar espacios comerciales</button></div><div id="commercialMsg" class="success-msg"></div><div id="commercialErr" class="error"></div>
 </div>
@@ -167,7 +167,7 @@ Tarjeta mediante link de pago (recargo informado)"></textarea><div class="file-n
 <script>
 const SUPABASE_URL='https://ruwpvinhnnuiyqdrzmqf.supabase.co';
 const SUPABASE_KEY='sb_publishable_ho5CaH2v7E0ikXS2BfIUag_Nupt2xOr';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let adminProducts=[];let editingId=null;let currentImageUrl='';let currentImageUrls=[];let currentLogoUrl='';let currentCommercialImages={commercial_cover_desktop:'',commercial_cover_mobile:'',promo_banner_1:'',promo_banner_2:''};let clearedCommercialImages=new Set();
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let adminProducts=[];let editingId=null;let currentImageUrl='';let currentImageUrls=[];let currentLogoUrl='';let currentCommercialImages={commercial_cover_desktop:'',commercial_cover_mobile:'',promo_banner_1:'',promo_banner_2:'',promo_banner_3:'',promo_banner_4:'',promo_banner_5:''};let clearedCommercialImages=new Set();
 const $=id=>document.getElementById(id);
 function msg(id,text){$(id).textContent=text;$(id).style.display='block'} function hide(id){$(id).style.display='none'}
 function money(v){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(v)||0)}
@@ -231,7 +231,7 @@ $('footer_info2').value=data.footer_info2||'Pedidos minoristas y mayoristas.';
 $('footer_payment_title').value=data.footer_payment_title||'Medios de pago';
 $('footer_bottom_text').value=data.footer_bottom_text||'by Fraam Studio · Catálogo online';
 currentLogoUrl=data.logo_url||'';showPreview('logoPreview',currentLogoUrl);
- currentCommercialImages={commercial_cover_desktop:data.commercial_cover_desktop||'',commercial_cover_mobile:data.commercial_cover_mobile||'',promo_banner_1:data.promo_banner_1||'',promo_banner_2:data.promo_banner_2||''};
+ currentCommercialImages={commercial_cover_desktop:data.commercial_cover_desktop||'',commercial_cover_mobile:data.commercial_cover_mobile||'',promo_banner_1:data.promo_banner_1||'',promo_banner_2:data.promo_banner_2||'',promo_banner_3:data.promo_banner_3||'',promo_banner_4:data.promo_banner_4||'',promo_banner_5:data.promo_banner_5||''};
  $('promo_title').value=data.promo_title||'';
  $('promo_discount').value=data.promo_discount??'';
  $('promo_scope').value=['retail','wholesale','both'].includes(data.promo_scope)?data.promo_scope:'both';
@@ -304,7 +304,7 @@ function clearCommercialImage(key){
 
 async function saveCommercialImages(){
   hide('commercialMsg'); hide('commercialErr');
-  const keys=['commercial_cover_desktop','commercial_cover_mobile','promo_banner_1','promo_banner_2'];
+  const keys=['commercial_cover_desktop','commercial_cover_mobile','promo_banner_1','promo_banner_2','promo_banner_3','promo_banner_4','promo_banner_5'];
   try{
     const body={updated_at:new Date().toISOString()};
     for(const key of keys){
@@ -547,7 +547,7 @@ $('logo_file').addEventListener('change',async()=>{const f=$('logo_file').files[
     }catch(e){msg('productError',e.message)}
   });
 });
-['commercial_cover_desktop','commercial_cover_mobile','promo_banner_1','promo_banner_2'].forEach(key=>{
+['commercial_cover_desktop','commercial_cover_mobile','promo_banner_1','promo_banner_2','promo_banner_3','promo_banner_4','promo_banner_5'].forEach(key=>{
   $(key+'_file').addEventListener('change',async()=>{
     const file=$(key+'_file').files?.[0];
     if(!file)return;
