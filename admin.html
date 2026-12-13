@@ -165,7 +165,7 @@ Tarjeta mediante link de pago (recargo informado)"></textarea><div class="file-n
 </div>
 </div><div class="field full"><label for="pvideo_file">Video breve del producto (opcional)</label><div class="file-note">Podés cargar un video MP4, WebM o MOV de hasta 50 MB. Se mostrará en la ficha pública del producto.</div><input id="pvideo_file" type="file" accept="video/mp4,video/webm,video/quicktime"><video id="productVideoPreview" class="video-preview hidden" controls playsinline preload="metadata"></video><label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-weight:400"><input id="removeProductVideo" type="checkbox" style="width:auto"> Quitar el video actual al guardar</label></div><div class="field"><label>Hasta qué cantidad se puede vender este producto</label><select id="pmax_tier"><option value="1">Solo X1</option><option value="10">Hasta X10</option><option value="20">Hasta X20</option><option value="50">Hasta X50</option><option value="100">Hasta X100</option><option value="250">Hasta X250</option><option value="500" selected>Hasta X500</option></select><div class="file-note">Este límite es individual para este producto.</div></div><div class="field"><label>Activo</label><select id="pactive"><option value="true">Sí</option><option value="false">No</option></select></div>
 <div class="actions"><button class="btn" onclick="saveProduct()">Guardar producto</button><button class="btn secondary" onclick="clearForm()">Limpiar</button></div></div>
-<div class="panel admin-section" id="productListPanel"><h2>Productos cargados</h2><div id="productList"><div class="empty">Cargando productos...</div></div></div>
+<div class="panel admin-section" id="productListPanel"><h2>Productos cargados</h2><div id="copyLinkFeedback" class="success-msg" role="status" aria-live="polite"></div><div id="productList"><div class="empty">Cargando productos...</div></div></div>
 </section>
 </main>
 <script>
@@ -468,43 +468,47 @@ async function clearManagedPlacement(id){
   await loadProducts();msg('featuredOffersMsg','Producto quitado de Ofertas destacadas y Más vendidos. El descuento individual se conservó.');
 }
 
-function adminProductSlug(name){
-  return String(name||'producto').normalize('NFD')
-    .replace(/[\u0300-\u036f]/g,'')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g,'-')
-    .replace(/^-+|-+$/g,'')
-    .slice(0,60)||'producto';
+function adminProductUrl(id){
+  // El catálogo actual lee el ID desde ?producto=; no utiliza rutas hash.
+  return `https://byfraam.github.io/byfraam-catalogo/?producto=${encodeURIComponent(String(id))}`;
 }
-function adminProductUrl(id,name){
-  const base='https://byfraam.github.io/byfraam-catalogo/';
-  return `${base}#/producto/${encodeURIComponent(String(id))}/${adminProductSlug(name)}`;
+function showCopyLinkFeedback(message,success=true){
+  const box=$('copyLinkFeedback');
+  if(!box){window.alert(message);return;}
+  box.textContent=message;
+  box.className=success?'success-msg':'error';
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-async function copyAdminProductLink(id,name){
-  const link=adminProductUrl(id,name);
+async function copyAdminProductLink(id){
+  const link=adminProductUrl(id);
+  let copied=false;
   try{
     if(navigator.clipboard && window.isSecureContext){
       await navigator.clipboard.writeText(link);
-      alert('Enlace del producto copiado correctamente.');
-      return;
+      copied=true;
     }
   }catch(e){}
-  const textarea=document.createElement('textarea');
-  textarea.value=link;
-  textarea.setAttribute('readonly','');
-  textarea.style.position='fixed';
-  textarea.style.top='0';
-  textarea.style.left='-9999px';
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-  textarea.setSelectionRange(0,textarea.value.length);
-  let copied=false;
-  try{copied=document.execCommand('copy');}catch(e){}
-  textarea.remove();
+  if(!copied){
+    const textarea=document.createElement('textarea');
+    textarea.value=link;
+    textarea.setAttribute('readonly','');
+    textarea.style.position='fixed';
+    textarea.style.opacity='0';
+    textarea.style.pointerEvents='none';
+    textarea.style.left='0';
+    textarea.style.top='0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0,textarea.value.length);
+    try{copied=document.execCommand('copy');}catch(e){}
+    textarea.remove();
+  }
   if(copied){
-    alert('Enlace del producto copiado correctamente.');
+    showCopyLinkFeedback('¡Enlace del producto copiado correctamente! Ya podés pegarlo en WhatsApp o donde quieras.',true);
   }else{
+    showCopyLinkFeedback('El navegador no permitió copiar automáticamente. Se abrirá el enlace para que puedas copiarlo manualmente.',false);
     window.prompt('Copiá este enlace público del producto:',link);
   }
 }
