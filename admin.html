@@ -75,6 +75,9 @@ header button:hover{background:#2968c8}
 .admin-nav a{color:#3483fa}
 .notice{background:#fff8cc;color:#5b5100}
 </style>
+<style>
+.ai-intro{color:#666;font-size:13px;line-height:1.5}.ai-chat-log{height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafafa;display:flex;flex-direction:column;gap:9px}.ai-message{max-width:92%;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.ai-message.user{align-self:flex-end;background:#e8f1ff}.ai-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e7e7e7}.ai-chat-controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.ai-chat-controls textarea{min-height:54px}.ai-status{font-size:12px;color:#777;margin-top:8px}.video-preview{display:block;max-width:100%;max-height:220px;margin-top:10px;border-radius:8px;background:#111}.ai-description-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px}.ai-description-actions label{margin:0!important}@media(max-width:650px){.ai-chat-controls{grid-template-columns:1fr}.ai-chat-log{height:240px}}
+</style>
 </head>
 <body>
 <header><div class="brand">by Fraam Studio<small>ADMINISTRACIÓN</small></div><div id="headerActions" class="hidden"><button onclick="location.href='index.html'">Ver catálogo</button> <button onclick="logout()">Cerrar sesión</button></div></header>
@@ -83,7 +86,7 @@ header button:hover{background:#2968c8}
 <section id="adminView" class="hidden">
 <div class="panel"><h1>Administración</h1><p>Los cambios guardados aquí se reflejarán en el catálogo público.</p><div class="notice">Usuario: <strong id="userEmail"></strong></div></div>
 <nav class="admin-nav" aria-label="Secciones de administración">
-<a href="#siteTexts">Información del sitio</a><a href="#commercial">Portada y banners</a><a href="#promotionPanel">Promoción general</a><a href="#featuredOffersPanel">Ofertas y más vendidos</a><a href="#pricing">Precios y configuración</a><a href="#productForm">Nuevo producto</a><a href="#productListPanel">Productos cargados</a>
+<a href="#siteTexts">Información del sitio</a><a href="#commercial">Portada y banners</a><a href="#promotionPanel">Promoción general</a><a href="#featuredOffersPanel">Ofertas y más vendidos</a><a href="#pricing">Precios y configuración</a><a href="#byFraamAI">BY FRAAM AI</a><a href="#productForm">Nuevo producto</a><a href="#productListPanel">Productos cargados</a>
 </nav>
 <div class="panel admin-section" id="siteTexts"><h2>Textos e información del sitio</h2><p style="color:#777;font-size:13px">Desde acá podés editar los textos que aparecen en el encabezado, bloques informativos y pie de página del catálogo público.</p><div class="fields">
 <div class="field"><label>Subtítulo del encabezado</label><input id="header_subtitle"></div>
@@ -152,14 +155,15 @@ header button:hover{background:#2968c8}
 Ej.: Efectivo
 Transferencia bancaria
 Tarjeta mediante link de pago (recargo informado)"></textarea><div class="file-note">Podés escribir un medio de pago por línea. Ej.: Efectivo, Transferencia bancaria, Tarjeta mediante link de pago, Mercado Pago.</div></div><div class="field full"><label>Términos</label><textarea id="biz_terms"></textarea></div></div><div class="actions"><button class="btn" onclick="saveSettings()">Guardar configuración</button></div><div id="settingsMsg" class="success-msg"></div><div id="settingsErr" class="error"></div></div>
-<div class="panel admin-section" id="productForm"><h2 id="formTitle">Nuevo producto</h2><div id="productError" class="error"></div><div id="productSuccess" class="success-msg"></div><div class="fields"><div class="field"><label>Nombre</label><input id="pname"></div><div class="field"><label>Categoría</label><input id="pcategory"></div><div class="field full"><label>Descripción</label><textarea id="pdescription"></textarea></div><div class="field"><label>Costo</label><input id="pcost" type="number" min="0" step="0.01"></div><div class="field"><label>Stock</label><input id="pstock" type="number" min="0" step="1"></div><div class="field full"><label>Imágenes del producto</label>
+<div class="panel admin-section" id="byFraamAI"><h2>BY FRAAM AI</h2><p class="ai-intro">Asistente comercial para redactar descripciones, mejorar textos y conversar sobre tus productos. Las respuestas se pueden copiar o utilizar en la ficha de producto. No inventará especificaciones que no le proporciones.</p><div class="field"><label>Conversación con BY FRAAM AI</label><div id="aiChatMessages" class="ai-chat-log"><div class="ai-message assistant">¡Hola! Soy el asistente de by Fraam Studio. Puedo ayudarte a redactar descripciones comerciales, mejorar textos y preparar contenido para tus productos.</div></div><div class="ai-chat-controls"><textarea id="aiChatInput" placeholder="Escribí qué necesitás redactar o consultar..."></textarea><button id="aiChatSend" class="btn" type="button" onclick="sendAIChat()">Enviar</button></div><div id="aiChatStatus" class="ai-status">Estilo predeterminado: comercial y profesional.</div></div></div>
+<div class="panel admin-section" id="productForm"><h2 id="formTitle">Nuevo producto</h2><div id="productError" class="error"></div><div id="productSuccess" class="success-msg"></div><div class="fields"><div class="field"><label>Nombre</label><input id="pname"></div><div class="field"><label>Categoría</label><input id="pcategory"></div><div class="field full"><div class="ai-description-actions"><label for="pdescription">Descripción comercial</label><button type="button" class="btn secondary" id="generateDescriptionButton" onclick="generateProductDescription()">✦ Generar con BY FRAAM AI</button></div><textarea id="pdescription" placeholder="La descripción generada aparecerá acá. También podés escribirla o editarla manualmente."></textarea><div class="file-note">La IA propone el texto; vos lo revisás y decidís si guardarlo.</div></div><div class="field full"><label for="pai_notes">Características y datos del producto para la IA (opcional)</label><textarea id="pai_notes" placeholder="Materiales, medidas, colores, usos, terminaciones, compatibilidades y cualquier dato real que quieras incluir."></textarea><div class="file-note">Ingresá solamente características confirmadas. La IA no debe inventar medidas, duración, prestaciones ni garantías.</div></div><div class="field"><label>Costo</label><input id="pcost" type="number" min="0" step="0.01"></div><div class="field"><label>Stock</label><input id="pstock" type="number" min="0" step="1"></div><div class="field full"><label>Imágenes del producto</label>
 <div class="file-note">Podés cargar hasta 3 imágenes. Una por cada espacio; las que dejes vacías simplemente no se guardan.</div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px">
   <div><label style="font-size:11px">Imagen 1</label><input id="pimage_file1" type="file" accept="image/*"><img id="productPreview1" class="preview-image hidden" alt="Vista previa 1"></div>
   <div><label style="font-size:11px">Imagen 2</label><input id="pimage_file2" type="file" accept="image/*"><img id="productPreview2" class="preview-image hidden" alt="Vista previa 2"></div>
   <div><label style="font-size:11px">Imagen 3</label><input id="pimage_file3" type="file" accept="image/*"><img id="productPreview3" class="preview-image hidden" alt="Vista previa 3"></div>
 </div>
-</div><div class="field"><label>Hasta qué cantidad se puede vender este producto</label><select id="pmax_tier"><option value="1">Solo X1</option><option value="10">Hasta X10</option><option value="20">Hasta X20</option><option value="50">Hasta X50</option><option value="100">Hasta X100</option><option value="250">Hasta X250</option><option value="500" selected>Hasta X500</option></select><div class="file-note">Este límite es individual para este producto.</div></div><div class="field"><label>Activo</label><select id="pactive"><option value="true">Sí</option><option value="false">No</option></select></div>
+</div><div class="field full"><label for="pvideo_file">Video breve del producto (opcional)</label><div class="file-note">Podés cargar un video MP4, WebM o MOV de hasta 50 MB. Se mostrará en la ficha pública del producto.</div><input id="pvideo_file" type="file" accept="video/mp4,video/webm,video/quicktime"><video id="productVideoPreview" class="video-preview hidden" controls playsinline preload="metadata"></video><label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-weight:400"><input id="removeProductVideo" type="checkbox" style="width:auto"> Quitar el video actual al guardar</label></div><div class="field"><label>Hasta qué cantidad se puede vender este producto</label><select id="pmax_tier"><option value="1">Solo X1</option><option value="10">Hasta X10</option><option value="20">Hasta X20</option><option value="50">Hasta X50</option><option value="100">Hasta X100</option><option value="250">Hasta X250</option><option value="500" selected>Hasta X500</option></select><div class="file-note">Este límite es individual para este producto.</div></div><div class="field"><label>Activo</label><select id="pactive"><option value="true">Sí</option><option value="false">No</option></select></div>
 <div class="actions"><button class="btn" onclick="saveProduct()">Guardar producto</button><button class="btn secondary" onclick="clearForm()">Limpiar</button></div></div>
 <div class="panel admin-section" id="productListPanel"><h2>Productos cargados</h2><div id="productList"><div class="empty">Cargando productos...</div></div></div>
 </section>
@@ -167,7 +171,7 @@ Tarjeta mediante link de pago (recargo informado)"></textarea><div class="file-n
 <script>
 const SUPABASE_URL='https://ruwpvinhnnuiyqdrzmqf.supabase.co';
 const SUPABASE_KEY='sb_publishable_ho5CaH2v7E0ikXS2BfIUag_Nupt2xOr';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let adminProducts=[];let editingId=null;let currentImageUrl='';let currentImageUrls=[];let currentLogoUrl='';let currentCommercialImages={commercial_cover_desktop:'',commercial_cover_mobile:'',promo_banner_1:'',promo_banner_2:'',promo_banner_3:'',promo_banner_4:'',promo_banner_5:''};let clearedCommercialImages=new Set();
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let adminProducts=[];let editingId=null;let currentImageUrl='';let currentImageUrls=[];let currentLogoUrl='';let currentCommercialImages={commercial_cover_desktop:'',commercial_cover_mobile:'',promo_banner_1:'',promo_banner_2:'',promo_banner_3:'',promo_banner_4:'',promo_banner_5:''};let clearedCommercialImages=new Set();let currentVideoUrl='';let aiChatHistory=[];
 const $=id=>document.getElementById(id);
 function msg(id,text){$(id).textContent=text;$(id).style.display='block'} function hide(id){$(id).style.display='none'}
 function money(v){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(v)||0)}
@@ -394,6 +398,28 @@ async function saveSettings(){
   }
 }
 
+async function callByFraamAI(mode,payload={}){
+  const {data,error}=await db.functions.invoke('byfraam-ai',{body:{mode,...payload}});
+  if(error)throw new Error(error.message||'No se pudo conectar con BY FRAAM AI.');
+  if(data?.error)throw new Error(data.error);
+  if(!data?.text)throw new Error('La IA no devolvió un texto. Intentá nuevamente.');
+  return data.text;
+}
+async function generateProductDescription(){
+  const button=$('generateDescriptionButton');hide('productError');
+  const name=$('pname').value.trim();
+  if(!name){msg('productError','Ingresá primero el nombre del producto.');return;}
+  const old=button.textContent;button.disabled=true;button.textContent='Generando…';
+  try{const text=await callByFraamAI('description',{product:{name,category:$('pcategory').value.trim(),facts:$('pai_notes').value.trim(),currentDescription:$('pdescription').value.trim()}});$('pdescription').value=text;$('pdescription').focus();}
+  catch(e){msg('productError','BY FRAAM AI: '+e.message+' Verificá que la función esté instalada y configurada en Supabase.');}
+  finally{button.disabled=false;button.textContent=old;}
+}
+function renderAIChat(){const box=$('aiChatMessages');box.innerHTML=aiChatHistory.map(m=>`<div class="ai-message ${m.role==='user'?'user':'assistant'}">${escapeHtml(m.content)}</div>`).join('');box.scrollTop=box.scrollHeight;}
+async function sendAIChat(){const input=$('aiChatInput'),button=$('aiChatSend'),message=input.value.trim();if(!message)return;input.value='';aiChatHistory.push({role:'user',content:message});renderAIChat();button.disabled=true;button.textContent='…';$('aiChatStatus').textContent='BY FRAAM AI está preparando una respuesta…';try{const text=await callByFraamAI('chat',{message,history:aiChatHistory.slice(-10)});aiChatHistory.push({role:'assistant',content:text});renderAIChat();$('aiChatStatus').textContent='Respuesta generada. Podés continuar la conversación.';}catch(e){aiChatHistory.push({role:'assistant',content:'No pude responder: '+e.message});renderAIChat();$('aiChatStatus').textContent='Revisá la configuración de BY FRAAM AI en Supabase.';}finally{button.disabled=false;button.textContent='Enviar';input.focus();}}
+$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAIChat();}});
+function showVideoPreview(url){const el=$('productVideoPreview');if(!url){el.pause?.();el.removeAttribute('src');el.load?.();el.classList.add('hidden');return;}el.src=url;el.classList.remove('hidden');}
+async function uploadProductVideo(file){if(!file)return currentVideoUrl;if(file.size>50*1024*1024)throw new Error('El video supera el límite de 50 MB.');const allowed=['video/mp4','video/webm','video/quicktime'];if(!allowed.includes(file.type))throw new Error('Formato no admitido. Usá MP4, WebM o MOV.');const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';const path=`products/${Date.now()}-${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from('product-videos').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;return db.storage.from('product-videos').getPublicUrl(path).data.publicUrl;}
+
 async function loadProducts(){const l=$('productList');l.innerHTML='<div class="empty">Cargando productos...</div>';try{const{data,error}=await db.from('products').select('*').order('id',{ascending:false});if(error)throw error;adminProducts=data||[];renderProducts(adminProducts);renderFeaturedOfferManager()}catch(e){l.innerHTML='<div class="error" style="display:block">No se pudieron cargar los productos.<br><br>'+escapeHtml(e.message)+'</div>';const sel=$('featuredProductSelect');if(sel)sel.innerHTML='<option value="">No se pudieron cargar los productos</option>'}}
 function isTrue(v){return v===true||v===1||v==='true'}
 function renderFeaturedOfferManager(){
@@ -442,11 +468,13 @@ async function clearManagedPlacement(id){
   await loadProducts();msg('featuredOffersMsg','Producto quitado de Ofertas destacadas y Más vendidos. El descuento individual se conservó.');
 }
 
-function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions"><button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
+function adminProductUrl(id){return `https://byfraam.github.io/byfraam-catalogo/?producto=${encodeURIComponent(String(id))}`}
+async function copyAdminProductLink(id){const link=adminProductUrl(id);try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);alert('Enlace del producto copiado.')}else{window.prompt('Copiá el enlace del producto:',link)}}catch(e){window.prompt('Copiá el enlace del producto:',link)}}
+function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))})">Copiar enlace</button>`:''}<button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
 function clearForm(){
   editingId=null;
   $('formTitle').textContent='Nuevo producto';
-  ['pname','pcategory','pdescription','pcost','pstock'].forEach(id=>$(id).value='');
+  ['pname','pcategory','pdescription','pai_notes','pcost','pstock'].forEach(id=>$(id).value='');currentVideoUrl='';$('pvideo_file').value='';$('removeProductVideo').checked=false;showVideoPreview('');
   ['pimage_file1','pimage_file2','pimage_file3'].forEach(id=>{if($(id)) $(id).value='';});
   currentImageUrl='';
   currentImageUrls=[];
@@ -476,6 +504,9 @@ async function saveProduct(){
     imageUrls=imageUrls.filter(Boolean).slice(0,3);
 
     const imageUrlValue=imageUrls.length>1 ? JSON.stringify(imageUrls) : (imageUrls[0] || '');
+    let videoUrl=$('removeProductVideo').checked?'':currentVideoUrl;
+    const selectedVideo=$('pvideo_file')?.files?.[0]||null;
+    if(selectedVideo)videoUrl=await uploadProductVideo(selectedVideo);
 
     const body={
       name,
@@ -484,6 +515,7 @@ async function saveProduct(){
       cost:Number($('pcost').value||0),
       stock:Number($('pstock').value||0),
       image_url:imageUrlValue,
+      video_url:videoUrl,
       active:$('pactive').value==='true',
       max_tier:Number($('pmax_tier').value||500),
       updated_at:new Date().toISOString()
@@ -510,6 +542,8 @@ async function editProduct(id){
   $('pname').value=data.name||'';
   $('pcategory').value=data.category||'';
   $('pdescription').value=data.description||'';
+  $('pai_notes').value='';
+  currentVideoUrl=data.video_url||'';$('pvideo_file').value='';$('removeProductVideo').checked=false;showVideoPreview(currentVideoUrl);
   $('pcost').value=data.cost??'';
   $('pstock').value=data.stock??'';
   $('pactive').value=String(data.active!==false);
@@ -534,6 +568,8 @@ function parseImageList(value){
 function getFirstImage(value){return parseImageList(value)[0]||''}
 function showPreview(id,url){const el=$(id);if(!url){el.src='';el.classList.add('hidden');return}el.src=url;el.classList.remove('hidden')}
 function fileToDataUrl(file,maxSize,quality){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,maxSize/img.width,maxSize/img.height);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',quality))};img.onerror=()=>reject(new Error('No se pudo leer la imagen.'));img.src=reader.result};reader.onerror=()=>reject(new Error('No se pudo cargar el archivo.'));reader.readAsDataURL(file)})}
+$('pvideo_file').addEventListener('change',()=>{const file=$('pvideo_file').files?.[0];if(!file)return;const localUrl=URL.createObjectURL(file);showVideoPreview(localUrl);$('removeProductVideo').checked=false;});
+$('removeProductVideo').addEventListener('change',()=>{if($('removeProductVideo').checked){$('pvideo_file').value='';showVideoPreview('');}else showVideoPreview(currentVideoUrl);});
 $('logo_file').addEventListener('change',async()=>{const f=$('logo_file').files[0];if(!f)return;try{currentLogoUrl=await fileToDataUrl(f,1200,0.82);showPreview('logoPreview',currentLogoUrl)}catch(e){msg('settingsErr',e.message)}});
 ['pimage_file1','pimage_file2','pimage_file3'].forEach((inputId,i)=>{
   $(inputId).addEventListener('change',async()=>{
