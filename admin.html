@@ -491,35 +491,18 @@ function showCopyLinkFeedback(message,success=true){
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 async function copyAdminProductLink(id,name){
+  // Copia únicamente la URL pública. No usa execCommand, que puede copiar
+  // una selección ajena al campo cuando el navegador bloquea el portapapeles.
   const link=adminProductUrl(id,name);
-  let copied=false;
   try{
-    if(navigator.clipboard && window.isSecureContext){
-      await navigator.clipboard.writeText(link);
-      copied=true;
+    if(!navigator.clipboard || !window.isSecureContext){
+      throw new Error('El navegador no habilitó el portapapeles seguro.');
     }
-  }catch(e){/* Se intenta el método alternativo de abajo. */}
-  if(!copied){
-    const textarea=document.createElement('textarea');
-    textarea.value=link;
-    textarea.setAttribute('readonly','');
-    textarea.style.position='fixed';
-    textarea.style.opacity='0';
-    textarea.style.pointerEvents='none';
-    textarea.style.left='0';
-    textarea.style.top='0';
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    textarea.setSelectionRange(0,textarea.value.length);
-    try{copied=document.execCommand('copy');}catch(e){copied=false;}
-    textarea.remove();
-  }
-  if(copied){
+    await navigator.clipboard.writeText(link);
     showCopyLinkFeedback('¡Enlace público copiado correctamente! Ya podés pegarlo en WhatsApp o compartirlo.',true);
-  }else{
-    showCopyLinkFeedback('No se pudo copiar automáticamente. Copiá el enlace desde el cuadro que se abrirá.',false);
-    window.prompt('Enlace público del producto:',link);
+  }catch(error){
+    showCopyLinkFeedback('El navegador no permitió copiar automáticamente. Se abrirá el enlace para que puedas copiarlo manualmente.',false);
+    window.prompt('Copiá este enlace público del producto:',link);
   }
 }
 function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))},${JSON.stringify(String(p.name||'producto'))})">Copiar enlace</button>`:''}<button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
