@@ -468,13 +468,24 @@ async function clearManagedPlacement(id){
   await loadProducts();msg('featuredOffersMsg','Producto quitado de Ofertas destacadas y Más vendidos. El descuento individual se conservó.');
 }
 
-function adminProductUrl(id){return `https://byfraam.github.io/byfraam-catalogo/?producto=${encodeURIComponent(String(id))}`}
-async function copyAdminProductLink(id){
-  const link=adminProductUrl(id);
+function adminProductSlug(name){
+  return String(name||'producto').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'')
+    .slice(0,60)||'producto';
+}
+function adminProductUrl(id,name){
+  const base='https://byfraam.github.io/byfraam-catalogo/';
+  return `${base}#/producto/${encodeURIComponent(String(id))}/${adminProductSlug(name)}`;
+}
+async function copyAdminProductLink(id,name){
+  const link=adminProductUrl(id,name);
   try{
-    if(navigator.clipboard&&window.isSecureContext){
+    if(navigator.clipboard && window.isSecureContext){
       await navigator.clipboard.writeText(link);
-      alert('¡Enlace copiado correctamente!');
+      alert('Enlace del producto copiado correctamente.');
       return;
     }
   }catch(e){}
@@ -482,21 +493,22 @@ async function copyAdminProductLink(id){
   textarea.value=link;
   textarea.setAttribute('readonly','');
   textarea.style.position='fixed';
+  textarea.style.top='0';
   textarea.style.left='-9999px';
   document.body.appendChild(textarea);
+  textarea.focus();
   textarea.select();
   textarea.setSelectionRange(0,textarea.value.length);
-  try{
-    const copied=document.execCommand('copy');
-    textarea.remove();
-    if(copied){alert('¡Enlace copiado correctamente!');}
-    else{window.prompt('Copiá este enlace:',link);}
-  }catch(e){
-    textarea.remove();
-    window.prompt('Copiá este enlace:',link);
+  let copied=false;
+  try{copied=document.execCommand('copy');}catch(e){}
+  textarea.remove();
+  if(copied){
+    alert('Enlace del producto copiado correctamente.');
+  }else{
+    window.prompt('Copiá este enlace público del producto:',link);
   }
 }
-function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))})">Copiar enlace</button>`:''}<button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
+function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))},${JSON.stringify(String(p.name||'producto'))})">Copiar enlace</button>`:''}<button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
 function clearForm(){
   editingId=null;
   $('formTitle').textContent='Nuevo producto';
