@@ -478,61 +478,36 @@ function productShareSlug(name){
     .slice(0,60) || 'producto';
 }
 function adminProductUrl(id,name){
-  // Enlace público directo al producto: nunca apunta al panel admin.
+  // El index.html público reconoce #/producto/ID/slug y filtra por el ID.
   const base='https://byfraam.github.io/byfraam-catalogo/index.html';
   return `${base}#/producto/${encodeURIComponent(String(id))}/${productShareSlug(name)}`;
 }
 function showCopyLinkFeedback(message,success=true){
   const box=$('copyLinkFeedback');
   if(!box){window.alert(message);return;}
-  box.replaceChildren();
-  const title=document.createElement('div');
-  title.textContent=message;
-  box.appendChild(title);
+  box.textContent=message;
   box.className=success?'success-msg':'error';
   box.style.display='block';
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 async function copyAdminProductLink(id,name){
   const link=adminProductUrl(id,name);
-  // Clipboard API: se invoca directamente desde el toque/clic del usuario.
+  // Solo se intenta copiar la URL construida aquí; nunca se selecciona contenido de la página.
+  if(!/^https:\/\/byfraam\.github\.io\/byfraam-catalogo\/index\.html#\/producto\//.test(link)){
+    showCopyLinkFeedback('No se pudo generar un enlace válido para este producto.',false);
+    return;
+  }
   try{
-    if(navigator.clipboard && window.isSecureContext){
-      await navigator.clipboard.writeText(link);
-      showCopyLinkFeedback('¡Enlace público copiado! Ya podés compartirlo.',true);
-      return;
-    }
-  }catch(error){ /* Se ofrece una alternativa manual compatible con móviles. */ }
-  const box=$('copyLinkFeedback');
-  if(!box){window.prompt('Mantené presionado para copiar el enlace:',link);return;}
-  box.replaceChildren();
-  box.className='error';
-  box.style.display='block';
-  const title=document.createElement('div');
-  title.textContent='Tu navegador no permitió copiar automáticamente. Mantené presionado el enlace y elegí Copiar:';
-  title.style.marginBottom='9px';
-  const input=document.createElement('input');
-  input.type='text';input.readOnly=true;input.value=link;
-  input.autocomplete='off';input.spellcheck=false;
-  input.style.cssText='display:block;width:100%;padding:12px;border:1px solid #bbb;border-radius:7px;background:#fff;color:#111;font-size:14px;user-select:all;-webkit-user-select:all;margin-bottom:9px;';
-  const actions=document.createElement('div');actions.className='actions';
-  const retry=document.createElement('button');retry.type='button';retry.className='btn secondary';retry.textContent='Intentar copiar';
-  retry.addEventListener('click',async()=>{
-    try{
-      if(!navigator.clipboard||!window.isSecureContext) throw new Error('Clipboard no disponible');
-      await navigator.clipboard.writeText(link);
-      showCopyLinkFeedback('¡Enlace público copiado! Ya podés compartirlo.',true);
-    }catch(e){
-      input.focus();input.select();input.setSelectionRange(0,input.value.length);
-      title.textContent='No se pudo copiar automáticamente. El enlace quedó seleccionado: mantené presionado y elegí Copiar.';
-    }
-  });
-  const select=document.createElement('button');select.type='button';select.className='btn secondary';select.textContent='Seleccionar enlace';
-  select.addEventListener('click',()=>{input.focus();input.select();input.setSelectionRange(0,input.value.length);});
-  actions.append(retry,select);box.append(title,input,actions);
-  input.focus();input.select();input.setSelectionRange(0,input.value.length);
+    if(!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard API no disponible');
+    await navigator.clipboard.writeText(link);
+    showCopyLinkFeedback('¡Enlace público copiado correctamente! Ya podés pegarlo en WhatsApp o compartirlo.',true);
+  }catch(e){
+    // Alternativa segura: mostrar únicamente la URL para copiarla manualmente.
+    window.prompt('Copiá este enlace público del producto (Ctrl+C):',link);
+    showCopyLinkFeedback('Si no se copió automáticamente, copiá el enlace que aparece en el cuadro.',false);
+  }
 }
-function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button type="button" class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))},${JSON.stringify(String(p.name||'producto'))})">Copiar enlace</button>`:''}<button type="button" class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button type="button" class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
+function renderProducts(ps){const l=$('productList');if(!ps.length){l.innerHTML='<div class="empty">Todavía no hay productos cargados.</div>';return}l.innerHTML=ps.map(p=>`<div class="product-row"><div class="thumb">${getFirstImage(p.image_url)?`<img src="${escapeAttr(getFirstImage(p.image_url))}" alt="">`:'Sin imagen'}</div><div class="grow"><strong>${escapeHtml(p.name||'')}</strong><div class="mini">${escapeHtml(p.category||'Sin categoría')}</div><div class="mini">Costo: ${money(p.cost)} · Stock: ${p.stock??0} · Hasta X${p.max_tier||500} · ${p.active?'Activo':'Inactivo'}</div><div class="mini">${(p.featured===true||p.featured===1||p.featured==='true')?'★ Oferta destacada · ':''}${(p.bestseller===true||p.bestseller===1||p.bestseller==='true')?'Más vendidos · ':''}${Number(p.individual_discount)>0&&p.individual_enabled?'Descuento individual: '+Number(p.individual_discount)+'% · '+(p.individual_scope==='retail'?'Minorista':p.individual_scope==='wholesale'?'Mayorista':'Ambos'):'Sin descuento individual activo'}</div></div><div class="actions">${p.active?`<button class="btn secondary" onclick="copyAdminProductLink(${JSON.stringify(String(p.id))},${JSON.stringify(String(p.name||'producto'))})">Copiar enlace</button>`:''}<button class="btn secondary" onclick="editProduct(${p.id})">Editar</button><button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></div></div>`).join('')}
 function clearForm(){
   editingId=null;
   $('formTitle').textContent='Nuevo producto';
